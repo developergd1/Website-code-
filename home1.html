@@ -470,21 +470,17 @@
                 </video>
             </div>
             <div class="gi-hero__shade" aria-hidden="true"></div>
+            <!-- NEW YEAR 2027: remove everything marked NY after 15 January -->
+            <canvas class="gi-ny-trails" aria-hidden="true"></canvas>
+            <a class="gi-ny-strip" href="https://growthindia.co/contact/">✦ Happy New Year 2027! Planning your hiring for January? Talk to our team →</a>
+            <div class="gi-ny-year" aria-hidden="true">2027</div>
             <div class="gi-hero__content">
                 <div class="gi-hero__copy">
-                    <h1 id="home-hero-title" aria-label="Expert Talent Solutions for Every Organization">
-                        <span class="gi-hero__title-line gi-hero__title-line--first" aria-hidden="true">
-                            <span class="gi-hero__title-word">Expert</span> 
-                            <span class="gi-hero__title-word">Talent</span> 
-                            <span class="gi-hero__title-word">Solutions</span> 
-                            <span class="gi-hero__title-word">for</span> 
-                            <span class="gi-hero__title-word">Every</span>
-                        </span><br>
-                        <span class="gi-hero__title-line gi-hero__title-line--last" aria-hidden="true">
-                            <span class="gi-hero__title-word">Organization</span>
-                        </span>
+                    <h1 id="home-hero-title" aria-label="New Year. New Opportunities.">
+                        <span class="gi-hero__title-line gi-hero__title-line--first" aria-hidden="true"><span class="gi-hero__title-word">New</span> <span class="gi-hero__title-word">Year.</span></span><br>
+                        <span class="gi-hero__title-line gi-hero__title-line--last gi-ny-gold" aria-hidden="true"><span class="gi-hero__title-word">New</span> <span class="gi-hero__title-word">Opportunities.</span></span>
                     </h1>
-                    <p>Recruitment, payroll, facility and security manpower for 12+ corporate clients across 48+ cities. Deploy verified staff in 24-72 hours.</p>
+                    <p>Recruitment, payroll, facility and security manpower for 12+ corporate clients across 48+ cities. Deploy verified staff in 24–72 hours.</p>
                     <div class="gi-hero__actions">
                         <a class="gi-btn gi-btn--gold" href="https://growthindia.co/portal/jobpost">Find Jobs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                         <a class="gi-btn gi-btn--glass" href="https://growthindia.co/portal/employers-login">Hire Talent <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
@@ -592,4 +588,70 @@
                 }
             }
         })();
+    </script>
+    <!-- NY: New Year 2027 layer -->
+    <style>
+        .gi-hero .gi-ny-trails { position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+        .gi-hero .gi-ny-strip { position:absolute; top:0; left:0; right:0; z-index:3; padding:10px 16px; background:linear-gradient(90deg,#e5a93b,#ffe09a,#e5a93b); color:#0b1c39; font-weight:800; font-size:14px; text-align:center; text-decoration:none; }
+        .gi-hero .gi-ny-year { position:absolute; right:4%; top:64px; z-index:1; font-weight:800; font-size:clamp(90px,14vw,210px); line-height:1; color:transparent; -webkit-text-stroke:2px rgba(229,169,59,.6); pointer-events:none; }
+        .gi-hero h1 .gi-ny-gold { color:#ffd15c !important; }
+        .gi-hero .gi-hero__content { padding-top:56px !important; }
+        @media (max-width:767px) { .gi-hero .gi-ny-year { display:none; } .gi-hero .gi-ny-strip { font-size:12px; } .gi-hero .gi-hero__content { padding-top:84px !important; } }
+    </style>
+    <script>
+    (function () {
+        var canvas = document.querySelector('.gi-ny-trails');
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+        var hero = canvas.parentElement, ctx = canvas.getContext('2d');
+        var colours = ['#e5a93b', '#45d0ae', '#ffe09a', '#138575'];
+        var w = 0, h = 0, pointer = null, lastMove = 0, visible = true;
+        var trails = colours.map(function () { return []; });
+
+        function resize() {
+            var ratio = Math.min(window.devicePixelRatio || 1, 2);
+            w = hero.clientWidth; h = hero.clientHeight;
+            canvas.width = w * ratio; canvas.height = h * ratio;
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+        function draw(time) {
+            requestAnimationFrame(draw);
+            if (!visible) { return; }
+            ctx.clearRect(0, 0, w, h);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            trails.forEach(function (points, i) {
+                var t = time / 1400 + i * 1.6;
+                var idle = !pointer || time - lastMove > 2500;
+                var x = idle ? w * (0.62 + 0.3 * Math.sin(t * 0.9 + i)) : pointer.x + Math.cos(t * 3) * 34 * (i + 1) / 2;
+                var y = idle ? h * (0.5 + 0.34 * Math.sin(t * 1.3)) : pointer.y + Math.sin(t * 3) * 34 * (i + 1) / 2;
+                var head = points[0] || { x: x, y: y };
+                var ease = 0.05 + i * 0.015;
+                points.unshift({ x: head.x + (x - head.x) * ease, y: head.y + (y - head.y) * ease });
+                if (points.length > 46) { points.pop(); }
+                [[18, 0.07], [8, 0.16], [2.5, 0.75]].forEach(function (layer) {
+                    for (var p = 1; p < points.length; p++) {
+                        var fade = 1 - p / points.length;
+                        ctx.strokeStyle = colours[i];
+                        ctx.globalAlpha = layer[1] * fade;
+                        ctx.lineWidth = layer[0] * fade + 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(points[p - 1].x, points[p - 1].y);
+                        ctx.lineTo(points[p].x, points[p].y);
+                        ctx.stroke();
+                    }
+                });
+            });
+        }
+        hero.addEventListener('pointermove', function (e) {
+            var box = hero.getBoundingClientRect();
+            pointer = { x: e.clientX - box.left, y: e.clientY - box.top };
+            lastMove = performance.now();
+        });
+        window.addEventListener('resize', resize);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(hero);
+        }
+        resize();
+        requestAnimationFrame(draw);
+    })();
     </script>
